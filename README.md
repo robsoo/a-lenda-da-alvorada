@@ -117,7 +117,7 @@ art sem borrão.
 
 ## Créditos
 
-- **Criado por Robson Vieira Nascimento** — fã de Zelda, designer, diretor e
+- **Criado por Robson** — fã de Zelda, designer, diretor e
   testador oficial de cada versão no seu V90.
 - **Muse** — parceiro de criação: programação, pixel art e música.
 - **Menção honrosa ao Gemini**, que criou a primeira versão do jogo, da qual
