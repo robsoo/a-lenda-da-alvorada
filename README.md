@@ -1,5 +1,7 @@
 # 🌅 A Lenda da Alvorada
 
+🇧🇷 Português · [🇬🇧 English](README.en.md)
+
 Um jogo de aventura em pixel art, feito com carinho para ser jogado de verdade:
 exploração, puzzles, chefes, segredos escondidos e uma heroína de chapéu de
 cowboy. Nasceu como um joguinho de navegador, cresceu até virar um app nativo
