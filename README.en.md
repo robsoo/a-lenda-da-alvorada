@@ -9,6 +9,8 @@ the **Powkiddy V90**.
 
 > *"Sofia, the night never ends..."*
 
+Inspired by the creator's favorite game, **The Legend of Zelda: Link's Awakening** — a fan-made tribute with its own identity: Sofia, her grandfather's hat, and the sunny Sunflower Fields.
+
 ## Screenshots
 
 |  |  |
