@@ -3,7 +3,7 @@
 Um jogo de aventura em pixel art, feito com carinho para ser jogado de verdade:
 exploração, puzzles, chefes, segredos escondidos e uma heroína de chapéu de
 cowboy. Nasceu como um joguinho de navegador, cresceu até virar um app nativo
-do **Powkiddy V90** e ganhou até uma versão de **Game Boy Color**.
+do **Powkiddy V90**.
 
 > *"Sofia, a noite não acaba..."*
 
@@ -99,25 +99,11 @@ O jogo roda em SDL 1.2 sobre framebuffer: resolução lógica de 160×120
 ampliada ×2 com nearest-neighbor para a tela de 320×240, preservando a pixel
 art sem borrão.
 
-### Versão Game Boy Color (`gbc/`)
-
-Requer o [GBDK-2020](https://github.com/gbdk-2020/gbdk-2020) em `gbc/tools/gbdk`:
-
-```sh
-cd gbc
-make        # gera a-lenda-da-alvorada-gbc.gbc (128 KB, MBC5 + RAM + bateria)
-```
-
-A ROM roda em qualquer emulador de Game Boy Color e no próprio V90
-(pasta `roms/gbc/` do cartão).
-
 ## Versões
 
 - **Powkiddy V90 (nativa)** — a versão completa: 72 salas, 12 chefes, mapa,
   Modo Crepúsculo e Arena. Código em [`v90/`](v90/).
 - **Web** — a mesma aventura no navegador, com controles de teclado e toque.
-- **Game Boy Color** — campanha condensada de 17 salas e 4 chefes, com a
-  mesma Sofia, o mesmo clima e save em SRAM. Código em [`gbc/`](gbc/).
 - **Plataforma 2D** — uma sequência em estilo plataforma, com os mesmos
   personagens, está em desenvolvimento. 👀
 
