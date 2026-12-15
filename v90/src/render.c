@@ -6919,8 +6919,8 @@ static void draw_credits_menu(void) {
     int page = g.credits_page, i;
     const char *head;
     static const char *const BODY_PT[5][5] = {
-        { "Robson Vieira", "Nascimento, fã de", "Zelda. Nasceu de um",
-          "jogo que o próprio", "Robson criou." },
+        { "Robson, fã de", "Zelda. Nasceu de um", "jogo que o próprio",
+          "Robson criou.", "" },
         { "Virou aventura na web", "e ganhou vida no", "Powkiddy V90, com",
           "botões físicos.", "" },
         { "Cada versão nasceu dos", "testes e ideias dele:",
@@ -6931,8 +6931,8 @@ static void draw_credits_menu(void) {
           "desta aventura.", "Obrigado por jogar!" },
     };
     static const char *const BODY_EN[5][5] = {
-        { "Robson Vieira", "Nascimento, a Zelda", "fan. It was born from",
-          "a game Robson", "created himself." },
+        { "Robson, a Zelda", "fan. It was born from", "a game Robson",
+          "created himself.", "" },
         { "It became a web", "adventure, then came", "to life on the",
           "Powkiddy V90, with", "real buttons." },
         { "Every version grew", "from his tests and",

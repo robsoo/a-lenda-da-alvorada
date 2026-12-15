@@ -641,6 +641,32 @@ int main(int argc, char **argv) {
     snprintf(path, sizeof path, "%s/v16-como-jogar2.ppm", outdir); write_ppm(path);
     g.mode = MODE_PLAY;
 
+    /* v17: sair da sala secreta dos Girassois nao prende na parede:
+     * sobe pela saida, cai na sala de destino em ponto livre e anda */
+    game_debug_give_all();
+    memset(g.flags, 0, sizeof g.flags);
+    flag_set(FL_SECRET_BASE + 7);
+    flag_set(FL_CHEST_BASE + 27);   /* bau do destino ja aberto */
+    game_debug_goto(R_SEGREDO4); run_frames(5, 0);
+    g.px = 80; g.py = PLAY_Y + 14; g.pdir = 1; g.invuln_t = 0;
+    memset(g.enemies, 0, sizeof g.enemies);
+    run_frames(100, BTN_UP);
+    printf("v17 saida segredo: sala=%d pos=%.0f,%.0f\n",
+           g.room, (double)g.px, (double)g.py);
+    run_frames(28, BTN_UP);
+    memset(g.enemies, 0, sizeof g.enemies);
+    g.invuln_t = 0; g.toast_t = 0;
+    render_frame();
+    snprintf(path, sizeof path, "%s/v17-saida-segredo.ppm", outdir);
+    write_ppm(path);
+    run_frames(45, BTN_LEFT);
+    memset(g.enemies, 0, sizeof g.enemies);
+    g.invuln_t = 0;
+    render_frame();
+    snprintf(path, sizeof path, "%s/v17-andando-livre.ppm", outdir);
+    write_ppm(path);
+    g.mode = MODE_PLAY;
+
     /* validacao estrutural + selftest de logica */
     errs = validate();
     memset(buf, 0, sizeof buf);

@@ -1449,6 +1449,38 @@ static void boss_init(const RoomDef *r, int seal) {
     anchor_phase = 0;
     if (seal) { sfx(SFX_DOOR_SEAL); pending_seal_msg = 1; }
 }
+/* v17: se o ponto de nascimento cair dentro de parede/obstaculo
+ * (transicao, Continuar de save antigo, checkpoint), empurra a
+ * Sofia p/ o ponto livre mais proximo, preferindo p/ dentro da
+ * sala. Sem isso ela ficava presa p/ sempre: todo passo a partir
+ * de uma posicao sobreposta continua colidindo. */
+static void ensure_free_spawn(void) {
+    int dx, dy, ix = 0, iy = 0, found = 0;
+    float best_x = g.px, best_y = g.py, best_score = 1e18f;
+    if (can_stand_player(g.px, g.py)) return;
+    if (g.px < 40.0f) ix = 1;
+    else if (g.px > LW - 40.0f) ix = -1;
+    if (g.py < PLAY_Y + 30.0f) iy = 1;
+    else if (g.py > PLAY_Y + PLAY_H - 30.0f) iy = -1;
+    for (dy = -44; dy <= 44; dy++) {
+        for (dx = -44; dx <= 44; dx++) {
+            float cx = g.px + dx, cy = g.py + dy;
+            float score;
+            if (cx < 5.0f || cx > LW - 5.0f ||
+                cy < PLAY_Y + 5.0f || cy > PLAY_Y + PLAY_H - 4.0f)
+                continue;
+            score = (float)(dx * dx + dy * dy) -
+                    2.0f * (float)(dx * ix + dy * iy);
+            if (score >= best_score) continue;
+            if (!can_stand_player(cx, cy)) continue;
+            best_score = score; best_x = cx; best_y = cy; found = 1;
+        }
+    }
+    if (found) {
+        g.px = best_x; g.py = best_y;
+        entry_x = g.px; entry_y = g.py;
+    }
+}
 static void enter_room(int room, float x, float y, int opts) {
     const RoomDef *r;
     int tx, ty, i;
@@ -1518,6 +1550,7 @@ static void enter_room(int room, float x, float y, int opts) {
                 if (tile_at(tx, ty) == '!') n++;
         g.torches_lit = n >= 30 ? 0x3fffffff : ((1 << n) - 1);
     }
+    ensure_free_spawn();
     g.chest_opened_here = flag_get(chest_seen_flag(r));
     g.extra_chest_opened_here = flag_get(FL_INVIS_CAPE_CHEST);
     boss_confuse_t = 0;
@@ -9796,6 +9829,116 @@ int game_selftest(char *buf, int cap) {
         ok = ok && g.mode == MODE_TITLE;
         test_check(ok, "v16: Como jogar no menu, 2 paginas",
                    buf, cap, &len, &fails);
+    }
+
+    /* v17: nascimento de transicao nunca dentro de parede/obstaculo.
+     * Reproduz o ponto de entrada de start_transition p/ TODAS as
+     * saidas de todas as salas e exige can_stand_player apos entrar
+     * (flags todas abertas: grades/paredes rachadas destravadas). */
+    {
+        int room, side, bad = 0, total = 0;
+        game_new(0);
+        memset(g.flags, 0xFF, sizeof g.flags);
+        g.mode = MODE_PLAY; g.arena = 0; g.twilight = 0;
+        arena_saved_valid = 0;
+        for (room = 0; room < ROOM_COUNT; room++) {
+            const RoomDef *r = &ROOMS[room];
+            for (side = 0; side < 4; side++) {
+                const ExitDef *ex = exit_for_side(r, side);
+                const RoomDef *nr;
+                float ex_x, ex_y;
+                if (ex->to < 0 || ex->to >= ROOM_COUNT) continue;
+                nr = &ROOMS[ex->to];
+                if (side == 0) {
+                    ex_x = door_lane_center(nr, 2);
+                    ex_y = PLAY_Y + PLAY_H - 9;
+                } else if (side == 2) {
+                    ex_x = door_lane_center(nr, 0);
+                    ex_y = PLAY_Y + 10;
+                } else if (side == 1) {
+                    ex_x = 11;
+                    ex_y = door_lane_center(nr, 3);
+                } else {
+                    ex_x = LW - 11;
+                    ex_y = door_lane_center(nr, 1);
+                }
+                enter_room(ex->to, ex_x, ex_y, 0);
+                g.mode = MODE_PLAY; g.arena = 0; arena_saved_valid = 0;
+                total++;
+                if (!can_stand_player(g.px, g.py)) bad++;
+            }
+        }
+        test_check(bad == 0 && total > 100,
+                   "v17: todo nascimento de transicao em ponto livre",
+                   buf, cap, &len, &fails);
+        /* salas secretas: do nascimento alcanca o bau e a saida (BFS) */
+        {
+            static const int secrets[6] = { R_SEGREDO1, R_SEGREDO2,
+                R_SEGREDO3, R_SEGREDO4, R_SEGREDO5, R_SEGREDO6 };
+            int si, sbad = 0;
+            for (si = 0; si < 6; si++) {
+                const RoomDef *r = &ROOMS[secrets[si]];
+                int vis[GRID_W * GRID_H];
+                int queue[GRID_W * GRID_H];
+                int qh = 0, qt = 0, start_tx, start_ty, ok_chest = 0;
+                int ok_exit = 0, d;
+                memset(g.flags, 0xFF, sizeof g.flags);
+                enter_room(secrets[si], 80, PLAY_Y + 55, 0);
+                g.mode = MODE_PLAY;
+                memset(vis, 0, sizeof vis);
+                start_tx = clampi((int)(g.px / TILE), 0, GRID_W - 1);
+                start_ty = clampi((int)((g.py - PLAY_Y) / TILE),
+                                  0, GRID_H - 1);
+                queue[qt++] = start_ty * GRID_W + start_tx;
+                vis[start_ty * GRID_W + start_tx] = 1;
+                while (qh < qt) {
+                    int cur = queue[qh++];
+                    int cx = cur % GRID_W, cy = cur / GRID_W;
+                    static const int ddx[4] = { 1, -1, 0, 0 };
+                    static const int ddy[4] = { 0, 0, 1, -1 };
+                    for (d = 0; d < 4; d++) {
+                        int nx2 = cx + ddx[d], ny2 = cy + ddy[d];
+                        if (nx2 < 0 || nx2 >= GRID_W ||
+                            ny2 < 0 || ny2 >= GRID_H) continue;
+                        if (vis[ny2 * GRID_W + nx2]) continue;
+                        if (!walkable_tile(nx2, ny2)) continue;
+                        vis[ny2 * GRID_W + nx2] = 1;
+                        queue[qt++] = ny2 * GRID_W + nx2;
+                    }
+                }
+                if (chest_tx >= 0) {
+                    static const int ddx[4] = { 1, -1, 0, 0 };
+                    static const int ddy[4] = { 0, 0, 1, -1 };
+                    for (d = 0; d < 4; d++) {
+                        int nx2 = chest_tx + ddx[d];
+                        int ny2 = chest_ty + ddy[d];
+                        if (nx2 >= 0 && nx2 < GRID_W && ny2 >= 0 &&
+                            ny2 < GRID_H && vis[ny2 * GRID_W + nx2])
+                            ok_chest = 1;
+                    }
+                }
+                for (side = 0; side < 4; side++) {
+                    const ExitDef *ex = exit_for_side(r, side);
+                    float lane;
+                    int tx, ty;
+                    if (ex->to < 0) continue;
+                    lane = door_lane_center(r, side);
+                    if (side == 0 || side == 2) {
+                        tx = clampi((int)(lane / TILE), 0, GRID_W - 1);
+                        ty = (side == 0) ? 0 : GRID_H - 1;
+                    } else {
+                        tx = (side == 3) ? 0 : GRID_W - 1;
+                        ty = clampi((int)((lane - PLAY_Y) / TILE),
+                                    0, GRID_H - 1);
+                    }
+                    if (vis[ty * GRID_W + tx]) ok_exit = 1;
+                }
+                if (!ok_chest || !ok_exit) sbad++;
+            }
+            test_check(sbad == 0,
+                       "v17: secretas com rota p/ bau e saida",
+                       buf, cap, &len, &fails);
+        }
     }
 
     len = appendf(buf, cap, len, "selftest: %d falha(s)\n", fails);
