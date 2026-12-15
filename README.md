@@ -9,7 +9,7 @@ do **Powkiddy V90**.
 
 > *"Sofia, a noite não acaba..."*
 
-Inspirado no jogo favorito do criador, **The Legend of Zelda: Link's Awakening** — uma homenagem feita por um fã, com identidade própria: a Sofia, o chapéu do avô e os Campos de Girassol ensolarados.
+Inspirado no jogo favorito do criador, **The Legend of Zelda: Link's Awakening** — uma homenagem feita por um fã, com identidade própria.
 
 ## Prints
 
