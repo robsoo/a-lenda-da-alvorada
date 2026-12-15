@@ -7,6 +7,14 @@ do **Powkiddy V90**.
 
 > *"Sofia, a noite não acaba..."*
 
+## Prints
+
+|  |  |
+|---|---|
+| ![Campos de Girassol](screenshots/03-girassois.svg) | ![Lagoa das Estrelas](screenshots/02-lagoa-das-estrelas.svg) |
+| ![Mapa](screenshots/05-mapa.svg) | ![Cavernas de Cristal](screenshots/04-cavernas.svg) |
+| ![Prisma, a Tecelã](screenshots/06-prisma.svg) | ![Coração de Cristal](screenshots/01-coracao-de-cristal.svg) |
+
 ## A história
 
 O **Cristal da Aurora** se partiu, e a noite se recusou a terminar. Sofia —
