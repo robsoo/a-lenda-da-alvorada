@@ -1,0 +1,33 @@
+# Binários e builds
+*.elf
+*.gbc
+*.gb
+*.o
+*.a
+*.map
+*.noi
+*.ram
+*.sav
+*.srm
+
+# Saves, logs e dados locais do jogo
+save*.txt
+save*.bin
+log.txt
+*.log
+
+# Toolchains locais
+tools/gbdk/
+tools/gbdk.tar.gz
+tools/venv/
+
+# Python
+__pycache__/
+*.pyc
+
+# Sistema e editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*~
